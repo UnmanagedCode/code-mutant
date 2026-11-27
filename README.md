@@ -20,13 +20,16 @@ receives no mutants, only a report.
 **The prover is its own worker**, spawned to mutation-prove and nothing else — never the
 implementer, and never a lens reviewer (correctness, security, …) with proving bolted onto its
 brief. It is a role, not a stage in anyone's workflow: `code-mutant` defines no stage and expects
-none, so there is no stage named after this role for a conductor to find. Spawn it into whatever
-slot the workflow already opens for a worker running alongside the implementer. Unlike the
-inspect-only reviewers it runs beside, it **writes to the implementer's worktree** — under
-`in-place` isolation the mutant is applied there and byte-restored after each measurement — so
-exactly one prover runs per round: a second concurrent in-place invocation is **refused** with
-`inplace-locked` (exit 2) before it mutates anything, so the rule is enforced rather than assumed
-— see the cross-process lock under [Isolation modes](#isolation-modes).
+none, so there is no stage named after this role for a conductor to find. It runs **on the
+implementer's own worktree**, never a child worktree cut from it, and **one prover serves the whole
+review**: each round the conductor re-prompts it against the implementer's new HEAD, so its
+gitignored catalog (`.mutation/`) survives to be re-run for regressions. Unlike an inspect-only
+reviewer, it **writes to that worktree** — under `in-place` isolation the mutant is applied there
+and byte-restored after each measurement — so a lens that executes code runs before or after it,
+and a read-only lens beside it judges a named commit rather than the working tree. A second
+concurrent in-place invocation is **refused** with `inplace-locked` (exit 2) before it mutates
+anything, so the one-prover rule is enforced rather than assumed — see the cross-process lock under
+[Isolation modes](#isolation-modes).
 
 The implementer's own coverage duty is to *state*, not to prove: name which invariant each test
 pins, and stop there. It is never briefed to break source to watch a test fail — no mutating,
@@ -51,10 +54,12 @@ Contributions-only — no backend, no frontend, no MCP server. Enabling it never
   neither a mutant catalog nor a canary — both are per-review/per-run.
 - **`demand-mutation-verified`** (`scope: "conductor"`) — the plugin's only prompt fragment, split by
   a `<!-- cc:skill -->` marker. The inline part briefs the conductor on the implementer-facing rules
-  (state the invariant each test pins, commit before the prover starts, never brief breaking source
-  to watch a test fail). The skill part, delivered as `cc-conductor-code-mutant:demand-mutation-verified`,
-  holds the prover procedure: spawning a dedicated prover to run `/code-mutant:prove`, arbitrating
-  survivors, and treating a project with no harness as configured for none.
+  (state the invariant each test pins, commit before each prover round, never brief breaking source
+  to watch a test fail). The skill part, delivered as
+  `cc-conductor-code-mutant:demand-mutation-verified`, holds the prover procedure: spawning one
+  dedicated prover per review on the implementer's worktree to run `/code-mutant:prove`,
+  re-prompting it each round, sequencing lenses around it, arbitrating survivors, and treating a
+  project with no harness as configured for none.
 - **`claudePlugin: "."`** — this project root doubles as the Claude Code plugin root, so
   `skills/prove/SKILL.md` resolves as `/code-mutant:prove` for every worker, whether or not the
   project it's invoked in was ever scaffolded.
