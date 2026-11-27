@@ -61,10 +61,12 @@ empty-diff-vs-base reports it whenever the project set no `baseBranch`).
 
 ## 3. Regression first
 
-Before adding anything, re-run this review's existing catalog (`.mutation/mutants.json`) by id.
-Round 1 this is a no-op (empty catalog). A mutant that was previously `KILLED` and now comes back
-`SURVIVED` is a blocking finding on its own — the refine pass broke coverage that was already
-proven.
+Before adding anything, run `validate`, then re-run this review's existing catalog
+(`.mutation/mutants.json`) by id. Round 1 this is a no-op (empty catalog). Re-anchor an entry
+`validate` flags as stale to the same invariant at its moved site, keeping its id; drop it only when
+the refine removed the invariant itself, and say so in the report. A mutant that was previously
+`KILLED` and now comes back `SURVIVED` is a blocking finding on its own — the refine pass broke
+coverage that was already proven.
 
 ## 4. Find candidates
 

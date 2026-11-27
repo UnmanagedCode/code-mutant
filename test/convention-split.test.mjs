@@ -25,9 +25,10 @@ test('inline part points at the skill and keeps the break-source ban', () => {
   assert.match(inline, /Never brief the implementer to break source to watch a test fail/);
 });
 
-test('skill part carries the one-prover-per-round rule', () => {
+test('skill part carries the prover placement and reuse rule', () => {
   assert.match(skill, /inplace-locked/);
-  assert.match(skill, /One per round/);
+  assert.match(skill, /re-prompt the same prover/);
+  assert.match(skill, /never a child worktree/);
 });
 
 test('no sentence appears in both parts', () => {
