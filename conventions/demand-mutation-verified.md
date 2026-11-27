@@ -20,10 +20,11 @@ claims. To spawn, brief or arbitrate one, invoke the skill `cc-conductor-code-mu
   never a child worktree cut from it, and brief it write-and-restore, not inspect-only, since it
   mutates that worktree and byte-restores after each measurement.
 - **Keep one prover for the whole review: each round, re-prompt the same prover against the
-  implementer's new HEAD.** Never kill it for a fresh one, and never brief any prover to start
-  without the catalog: its gitignored `.mutation/` catalog lives only in that worktree, and
-  re-running it is what catches a refine that loosened an already-proven test. Never run two at
-  once — a second concurrent prover is refused (`inplace-locked`), burns a worker and proves nothing.
+  implementer's new HEAD; replace it only when wedged, on the same worktree.** Never brief any
+  prover to start without the catalog: its gitignored `.mutation/` catalog lives only in that
+  worktree, and re-running it is what catches a refine that loosened an already-proven test. A
+  timed-out run keeps its verdicts, so replacing a wedged prover forfeits nothing; a hang the
+  runner blames on the suite is a project defect for the implementer, not a mutant to rewrite.
 - **Sequence every lens that executes code against the prover** — before it starts or after it
   reports, never while it runs. A read-only lens may run beside it, briefed to judge a named commit
   (`git show <sha>:<path>`) rather than the working tree, which can hold a live mutant.
@@ -34,9 +35,6 @@ claims. To spawn, brief or arbitrate one, invoke the skill `cc-conductor-code-mu
 - **Arbitrate survivors like any other review finding** — a `SURVIVED` verdict is one to weigh,
   not an automatic block. Relay what's worth fixing as the invariant that needs a test, never as a
   mutant to re-run, and waive the rest explicitly or the prover re-reports them every round.
-- **Replace only a wedged prover, on the same worktree — a timed-out run keeps its verdicts, so
-  the replacement forfeits nothing.** A hang the runner blames on the suite is a project defect for
-  the implementer, not a mutant to rewrite.
 - **No `harness/mutation/config.json` means the project is configured for no mutation testing** —
   the prover notes it and the review proceeds; never brief a bootstrap or a by-hand mutation into
   a review, since opting a project in is separate owner-directed work against `code-mutant`'s

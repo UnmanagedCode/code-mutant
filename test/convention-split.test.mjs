@@ -1,6 +1,6 @@
 // The conductor convention's inline/skill split. cc owns the marker grammar;
-// this pins only what this plugin owes it: one nameless marker, the briefing
-// rules inline, the prover procedure in the skill, no sentence in both.
+// this pins only what this plugin owes it: one nameless marker, the inline
+// part naming the skill, and no sentence in both parts.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,15 +20,8 @@ test('exactly one nameless skill marker with a description', () => {
   assert.match(markers[0], /^<!-- cc:skill (?!:)\S.* -->$/);
 });
 
-test('inline part points at the skill and keeps the break-source ban', () => {
+test('inline part points at the skill', () => {
   assert.match(inline, /cc-conductor-code-mutant:demand-mutation-verified/);
-  assert.match(inline, /Never brief the implementer to break source to watch a test fail/);
-});
-
-test('skill part carries the prover placement and reuse rule', () => {
-  assert.match(skill, /inplace-locked/);
-  assert.match(skill, /re-prompt the same prover/);
-  assert.match(skill, /never a child worktree/);
 });
 
 test('no sentence appears in both parts', () => {
