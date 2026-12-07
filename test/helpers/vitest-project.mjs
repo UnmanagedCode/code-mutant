@@ -24,7 +24,7 @@ export const VITEST_ENTRY = path.join(NODE_MODULES, 'vitest', 'vitest.mjs');
 export const VITEST_RUN = `node node_modules/vitest/vitest.mjs run --no-cache --no-fsModuleCache ${REQUIRED_FLAGS}`;
 
 export function requireVitest() {
-  if (!existsSync(VITEST_ENTRY)) throw new Error(`vitest devDependency not installed -- run npm ci (${VITEST_ENTRY})`);
+  if (!existsSync(VITEST_ENTRY)) throw new Error(`vitest devDependency not installed -- run npm install (${VITEST_ENTRY})`);
 }
 
 // `node_modules` is a symlink to this repo's own, created AFTER the fixture
