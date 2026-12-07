@@ -532,8 +532,8 @@ A scaffolded project documents how to invoke the harness for itself in its own
 
 ## Development
 
-- **Prerequisite:** `npm ci` once, then `npm test` (`node --test test/*.test.mjs`).
-- `vitest` is an exact-pinned **devDependency** (`package.json`, locked by `package-lock.json`),
+- **Prerequisite:** `npm install` once, then `npm test` (`node --test test/*.test.mjs`).
+- `vitest` is an exact-pinned **devDependency** (`package.json`),
   used only by this repo's own suite to drive real Vitest runs. The Vitest end-to-end tests
   **fail** — they do not skip — when it is not installed.
 - **The runtime has no dependencies.** A user's install is a `git clone` with no install step, so

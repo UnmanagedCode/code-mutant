@@ -9,7 +9,7 @@
 #
 # Naming adapters (node-test, pytest, vitest, dotnet) re-captures only those;
 # with none, every adapter is re-captured. Needs network (pip / NuGet), a dotnet
-# SDK, and for vitest this repo's own pinned devDependency (`npm ci` first).
+# SDK, and for vitest this repo's own pinned devDependency (`npm install` first).
 # Whatever it cannot capture is reported and left alone -- never replaced with a
 # hand-written sample. An adapter
 # whose parser was never proven against real output would contradict the premise of
@@ -184,7 +184,7 @@ capture_vitest() {
   echo "vitest:"
   local repo; repo="$(cd "$FIX/../.." && pwd)"
   local entry="$repo/node_modules/vitest/vitest.mjs"
-  if [ ! -f "$entry" ]; then SKIPPED+=("vitest: $entry missing -- run npm ci first"); return; fi
+  if [ ! -f "$entry" ]; then SKIPPED+=("vitest: $entry missing -- run npm install first"); return; fi
   local d="$WORK/vt"; mkdir -p "$d/test"
   printf '{"name":"vt-fixture","private":true,"type":"module"}\n' >"$d/package.json"
   ln -s "$repo/node_modules" "$d/node_modules"
